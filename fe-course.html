@@ -1,0 +1,1222 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FE Course: JS → TS → React</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Syne:wght@400;600;700;800&family=Inter:wght@300;400;500&display=swap');
+  :root{--bg:#0a0a0f;--surface:#111118;--card:#16161f;--border:#2a2a3a;--accent:#6c63ff;--accent2:#ff6584;--accent3:#43e97b;--accent4:#f9ca24;--text:#e8e8f0;--muted:#6b6b80;--code-bg:#0d0d15}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);height:100vh;overflow:hidden;display:flex;flex-direction:column}
+  .top-nav{display:flex;align-items:center;gap:0;background:var(--surface);border-bottom:1px solid var(--border);padding:0 0 0 16px;height:48px;flex-shrink:0;overflow-x:auto}
+  .nav-logo{font-family:'Syne',sans-serif;font-weight:800;font-size:14px;color:var(--accent);white-space:nowrap;margin-right:20px;letter-spacing:1px}
+  .nav-tab{padding:0 16px;height:48px;display:flex;align-items:center;font-size:12px;font-weight:500;cursor:pointer;white-space:nowrap;color:var(--muted);border-bottom:2px solid transparent;transition:all .2s;letter-spacing:.3px}
+  .nav-tab:hover{color:var(--text);background:rgba(108,99,255,.08)}
+  .nav-tab.active{color:var(--accent);border-bottom-color:var(--accent)}
+  .nav-tab .dot{width:7px;height:7px;border-radius:50%;margin-right:7px;flex-shrink:0}
+  .main{display:flex;flex:1;overflow:hidden}
+  .sidebar{width:220px;flex-shrink:0;background:var(--surface);border-right:1px solid var(--border);overflow-y:auto;padding:12px 0}
+  .sidebar-section-title{font-size:9px;font-weight:700;letter-spacing:1.5px;color:var(--muted);text-transform:uppercase;padding:12px 16px 6px}
+  .sidebar-item{padding:7px 16px;font-size:12px;cursor:pointer;color:var(--muted);display:flex;align-items:center;gap:8px;border-left:2px solid transparent;transition:all .15s;line-height:1.4}
+  .sidebar-item:hover{color:var(--text);background:rgba(255,255,255,.04)}
+  .sidebar-item.active{color:var(--text);border-left-color:var(--accent);background:rgba(108,99,255,.1)}
+  .sidebar-item .num{font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--accent);opacity:.7;min-width:18px}
+  .content{flex:1;overflow-y:auto;padding:32px 40px}
+  .section-page{display:none}.section-page.active{display:block}
+  .page-header{margin-bottom:32px;padding-bottom:20px;border-bottom:1px solid var(--border)}
+  .page-badge{display:inline-block;font-family:'JetBrains Mono',monospace;font-size:10px;padding:3px 10px;border-radius:20px;margin-bottom:10px;font-weight:700;letter-spacing:.5px}
+  .page-title{font-family:'Syne',sans-serif;font-size:28px;font-weight:800;line-height:1.2;margin-bottom:8px}
+  .page-desc{font-size:14px;color:var(--muted);line-height:1.6;max-width:620px}
+  .code-compare{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:16px 0}
+  .code-block{background:var(--code-bg);border:1px solid var(--border);border-radius:8px;overflow:hidden}
+  .code-header{padding:8px 14px;font-size:11px;font-weight:600;display:flex;align-items:center;gap:7px;border-bottom:1px solid var(--border);font-family:'JetBrains Mono',monospace;letter-spacing:.3px}
+  .code-lang-dot{width:8px;height:8px;border-radius:50%}
+  pre{padding:14px;font-family:'JetBrains Mono',monospace;font-size:11.5px;line-height:1.75;overflow-x:auto;color:#c9d1d9;white-space:pre}
+  .kw{color:#ff79c6}.fn{color:#50fa7b}.str{color:#f1fa8c}.cm{color:#6272a4;font-style:italic}.var{color:#bd93f9}.typ{color:#8be9fd}.tag{color:#ff5555}.attr{color:#50fa7b}.num{color:#bd93f9}
+  .section-label{font-family:'Syne',sans-serif;font-size:15px;font-weight:700;margin:28px 0 14px;display:flex;align-items:center;gap:10px;color:var(--text)}
+  .section-label::after{content:'';flex:1;height:1px;background:var(--border)}
+  .compare-table{width:100%;border-collapse:collapse;font-size:12px;margin:16px 0}
+  .compare-table th{background:rgba(108,99,255,.15);color:var(--accent);font-family:'Syne',sans-serif;font-weight:700;padding:10px 14px;text-align:left;border-bottom:1px solid var(--border)}
+  .compare-table td{padding:9px 14px;border-bottom:1px solid var(--border);color:var(--text);vertical-align:top;line-height:1.5}
+  .compare-table tr:hover td{background:rgba(255,255,255,.02)}
+  .full-code-block{background:var(--code-bg);border:1px solid var(--border);border-radius:8px;overflow:hidden;margin:12px 0}
+  .tip-box{border-radius:8px;padding:14px 18px;font-size:12.5px;line-height:1.6;margin:12px 0;display:flex;gap:10px}
+  .tip-box.info{background:rgba(108,99,255,.1);border-left:3px solid var(--accent)}
+  .tip-box.success{background:rgba(67,233,123,.08);border-left:3px solid var(--accent3)}
+  .tip-box.warn{background:rgba(249,202,36,.08);border-left:3px solid var(--accent4)}
+  .progress-item{margin-bottom:12px}
+  .progress-label{display:flex;justify-content:space-between;font-size:12px;margin-bottom:5px}
+  .progress-bar{height:5px;background:var(--border);border-radius:3px;overflow:hidden}
+  .progress-fill{height:100%;border-radius:3px}
+  ::-webkit-scrollbar{width:5px;height:5px}
+  ::-webkit-scrollbar-track{background:transparent}
+  ::-webkit-scrollbar-thumb{background:var(--border);border-radius:3px}
+  .tag-react{color:#43e97b;font-weight:600;font-family:'JetBrains Mono',monospace;font-size:10px}
+  .tag-angular{color:#ff6584;font-weight:600;font-family:'JetBrains Mono',monospace;font-size:10px}
+</style>
+</head>
+<body>
+<div class="top-nav">
+  <div class="nav-logo">⚡ FE COURSE</div>
+  <div class="nav-tab active" onclick="sw('home')" id="tab-home"><span class="dot" style="background:#6c63ff"></span>Overview</div>
+  <div class="nav-tab" onclick="sw('js')" id="tab-js"><span class="dot" style="background:#f9ca24"></span>I. JavaScript ES6</div>
+  <div class="nav-tab" onclick="sw('ts')" id="tab-ts"><span class="dot" style="background:#3178c6"></span>II. TypeScript</div>
+  <div class="nav-tab" onclick="sw('rb')" id="tab-rb"><span class="dot" style="background:#61dafb"></span>III. React Basic</div>
+  <div class="nav-tab" onclick="sw('ra')" id="tab-ra"><span class="dot" style="background:#ff6584"></span>IV. React Nâng Cao</div>
+  <div class="nav-tab" onclick="sw('libs')" id="tab-libs"><span class="dot" style="background:#43e97b"></span>V. Libs & State</div>
+</div>
+<div class="main">
+  <div class="sidebar" id="sidebar"></div>
+  <div class="content" id="content">
+
+<!-- ======= HOME ======= -->
+<div class="section-page active" id="page-home">
+  <div class="page-header">
+    <div class="page-badge" style="background:rgba(108,99,255,.15);color:var(--accent)">📚 FULL STACK FE COURSE</div>
+    <div class="page-title">JavaScript → TypeScript → React<br>Từ Gốc Đến Nâng Cao</div>
+    <div class="page-desc">Course toàn diện cho Frontend Developer muốn ôn lại kiến thức. Mỗi concept đều có so sánh với Angular.</div>
+  </div>
+  <div class="section-label">Lộ trình học</div>
+  <div style="margin-bottom:24px">
+    <div class="progress-item"><div class="progress-label"><span>I. JavaScript ES6+</span><span style="color:var(--accent4)">Nền tảng bắt buộc</span></div><div class="progress-bar"><div class="progress-fill" style="width:100%;background:var(--accent4)"></div></div></div>
+    <div class="progress-item"><div class="progress-label"><span>II. TypeScript</span><span style="color:var(--accent)">Type system</span></div><div class="progress-bar"><div class="progress-fill" style="width:80%;background:var(--accent)"></div></div></div>
+    <div class="progress-item"><div class="progress-label"><span>III. React Cơ Bản</span><span style="color:var(--accent3)">Core concepts</span></div><div class="progress-bar"><div class="progress-fill" style="width:70%;background:var(--accent3)"></div></div></div>
+    <div class="progress-item"><div class="progress-label"><span>IV. React Nâng Cao</span><span style="color:var(--accent2)">Patterns & perf</span></div><div class="progress-bar"><div class="progress-fill" style="width:55%;background:var(--accent2)"></div></div></div>
+    <div class="progress-item"><div class="progress-label"><span>V. Libs & State Management</span><span style="color:var(--accent3)">Ecosystem</span></div><div class="progress-bar"><div class="progress-fill" style="width:45%;background:var(--accent3)"></div></div></div>
+  </div>
+  <div class="section-label">React vs Angular — Mindset Shift</div>
+  <table class="compare-table">
+    <tr><th>Khái niệm</th><th><span class="tag-react">REACT</span></th><th><span class="tag-angular">ANGULAR</span></th></tr>
+    <tr><td>Kiến trúc</td><td>UI Library, chọn tool tuỳ ý</td><td>Full Framework, opinionated</td></tr>
+    <tr><td>Template</td><td>JSX (JS + HTML trộn nhau)</td><td>HTML template + directives</td></tr>
+    <tr><td>Data binding</td><td>One-way (props xuống)</td><td>Two-way [(ngModel)]</td></tr>
+    <tr><td>State local</td><td>useState hook</td><td>Class property / Signal</td></tr>
+    <tr><td>Lifecycle</td><td>useEffect hook</td><td>ngOnInit, ngOnDestroy...</td></tr>
+    <tr><td>Routing</td><td>react-router-dom (thêm vào)</td><td>@angular/router (built-in)</td></tr>
+    <tr><td>DI</td><td>Không có, dùng Context / hook</td><td>Dependency Injection system</td></tr>
+    <tr><td>HTTP / Data</td><td>fetch / axios / React Query</td><td>HttpClient service</td></tr>
+    <tr><td>Global State</td><td>Redux / Zustand / Jotai</td><td>NgRx / Services</td></tr>
+    <tr><td>Forms</td><td>react-hook-form / Formik</td><td>ReactiveFormsModule (built-in)</td></tr>
+  </table>
+  <div class="tip-box info"><span>💡</span><div><strong>Gợi ý:</strong> Click vào từng tab ở trên để học từng phần. Mỗi section đều có code example thực tế và so sánh với Angular.</div></div>
+</div>
+
+<!-- ======= JS ======= -->
+<div class="section-page" id="page-js">
+  <div class="page-header">
+    <div class="page-badge" style="background:rgba(249,202,36,.15);color:var(--accent4)">I — JAVASCRIPT ES6+</div>
+    <div class="page-title">JavaScript Từ Gốc</div>
+    <div class="page-desc">Tổng hợp các syntax ES6+ quan trọng mà React developer dùng hàng ngày.</div>
+  </div>
+
+  <div class="section-label">1. let / const / var</div>
+  <div class="code-compare">
+    <div class="code-block">
+      <div class="code-header"><span class="code-lang-dot" style="background:var(--accent4)"></span>✅ Dùng const và let</div>
+      <pre><span class="kw">const</span> <span class="var">name</span> = <span class="str">"Alice"</span>;   <span class="cm">// không reassign được</span>
+<span class="kw">let</span> <span class="var">age</span> = <span class="num">25</span>;          <span class="cm">// có thể thay đổi</span>
+
+<span class="cm">// const với object: bản thân biến không đổi</span>
+<span class="cm">// nhưng property bên trong ĐỔI được</span>
+<span class="kw">const</span> <span class="var">user</span> = { name: <span class="str">"Bob"</span> };
+<span class="var">user</span>.name = <span class="str">"Alice"</span>;  <span class="cm">// ✅ OK</span>
+<span class="var">user</span> = {};            <span class="cm">// ❌ TypeError!</span>
+
+<span class="cm">// Block scope — chỉ sống trong {}</span>
+<span class="kw">if</span> (<span class="kw">true</span>) {
+  <span class="kw">let</span> <span class="var">x</span> = <span class="num">10</span>;
+}
+<span class="fn">console</span>.log(<span class="var">x</span>); <span class="cm">// ❌ ReferenceError</span></pre>
+    </div>
+    <div class="code-block">
+      <div class="code-header"><span class="code-lang-dot" style="background:var(--accent2)"></span>❌ Tránh var</div>
+      <pre><span class="kw">var</span> <span class="var">name</span> = <span class="str">"Alice"</span>; <span class="cm">// function scope</span>
+
+<span class="cm">// var bị hoisting (đẩy lên đầu)</span>
+<span class="fn">console</span>.log(<span class="var">x</span>); <span class="cm">// undefined (không lỗi!)</span>
+<span class="kw">var</span> <span class="var">x</span> = <span class="num">5</span>;
+
+<span class="cm">// Bug kinh điển với var trong loop:</span>
+<span class="kw">for</span> (<span class="kw">var</span> <span class="var">i</span> = <span class="num">0</span>; <span class="var">i</span> &lt; <span class="num">3</span>; <span class="var">i</span>++) {
+  <span class="fn">setTimeout</span>(() => <span class="fn">console</span>.log(<span class="var">i</span>), <span class="num">100</span>);
+}
+<span class="cm">// In ra: 3, 3, 3 (bug!)</span>
+<span class="cm">// Dùng let thì in: 0, 1, 2 ✅</span></pre>
+    </div>
+  </div>
+
+  <div class="section-label">2. Arrow Functions</div>
+  <div class="code-compare">
+    <div class="code-block">
+      <div class="code-header"><span class="code-lang-dot" style="background:var(--accent4)"></span>Các dạng Arrow Function</div>
+      <pre><span class="cm">// Function truyền thống</span>
+<span class="kw">function</span> <span class="fn">add</span>(<span class="var">a</span>, <span class="var">b</span>) { <span class="kw">return</span> <span class="var">a</span> + <span class="var">b</span>; }
+
+<span class="cm">// Arrow — implicit return (1 dòng)</span>
+<span class="kw">const</span> <span class="fn">add</span> = (<span class="var">a</span>, <span class="var">b</span>) => <span class="var">a</span> + <span class="var">b</span>;
+
+<span class="cm">// 1 param thì không cần ()</span>
+<span class="kw">const</span> <span class="fn">double</span> = <span class="var">n</span> => <span class="var">n</span> * <span class="num">2</span>;
+
+<span class="cm">// Return object phải bọc ()</span>
+<span class="kw">const</span> <span class="fn">getUser</span> = () => ({
+  id: <span class="num">1</span>, name: <span class="str">"Alice"</span>
+});
+
+<span class="cm">// Nhiều dòng dùng {}</span>
+<span class="kw">const</span> <span class="fn">greet</span> = (<span class="var">name</span>) => {
+  <span class="kw">const</span> <span class="var">msg</span> = `Hello ${<span class="var">name</span>}`;
+  <span class="kw">return</span> <span class="var">msg</span>.toUpperCase();
+};
+
+<span class="cm">// QUAN TRỌNG: Arrow fn không có</span>
+<span class="cm">// "this" riêng → dùng this của parent</span></pre>
+    </div>
+    <div class="code-block">
+      <div class="code-header"><span class="code-lang-dot" style="background:var(--accent4)"></span>Dùng nhiều trong React</div>
+      <pre><span class="cm">// Event handler trong JSX</span>
+<span class="kw">const</span> <span class="fn">Btn</span> = () => (
+  &lt;<span class="tag">button</span> <span class="attr">onClick</span>={() => <span class="fn">doSomething</span>()}&gt;
+    Click
+  &lt;/<span class="tag">button</span>&gt;
+);
+
+<span class="cm">// Array methods — dùng liên tục</span>
+<span class="kw">const</span> <span class="var">users</span> = [
+  { name: <span class="str">"Alice"</span>, age: <span class="num">25</span> },
+  { name: <span class="str">"Bob"</span>, age: <span class="num">17</span> },
+];
+
+<span class="kw">const</span> <span class="var">adults</span> = <span class="var">users</span>
+  .filter(<span class="var">u</span> => <span class="var">u</span>.age >= <span class="num">18</span>)
+  .map(<span class="var">u</span> => <span class="var">u</span>.name);
+<span class="cm">// ["Alice"]</span>
+
+<span class="kw">const</span> <span class="var">total</span> = [<span class="num">1</span>,<span class="num">2</span>,<span class="num">3</span>]
+  .reduce((<span class="var">sum</span>, <span class="var">n</span>) => <span class="var">sum</span> + <span class="var">n</span>, <span class="num">0</span>);
+<span class="cm">// 6</span>
+
+<span class="cm">// Angular: giống nhau, dùng trong .ts</span>
+<span class="cm">// Trong template: *ngFor + pipe</span></pre>
+    </div>
+  </div>
+
+  <div class="section-label">3. Destructuring & Spread</div>
+  <div class="code-compare">
+    <div class="code-block">
+      <div class="code-header"><span class="code-lang-dot" style="background:var(--accent4)"></span>Destructuring</div>
+      <pre><span class="cm">// Object destructuring</span>
+<span class="kw">const</span> <span class="var">user</span> = { name: <span class="str">"Alice"</span>, age: <span class="num">25</span>, city: <span class="str">"HN"</span> };
+<span class="kw">const</span> { name, age } = <span class="var">user</span>;
+<span class="kw">const</span> { name: <span class="var">userName</span> } = <span class="var">user</span>; <span class="cm">// rename</span>
+<span class="kw">const</span> { city = <span class="str">"SG"</span> } = {};    <span class="cm">// default</span>
+<span class="kw">const</span> { name, ...<span class="var">rest</span> } = <span class="var">user</span>; <span class="cm">// rest</span>
+
+<span class="cm">// Array destructuring</span>
+<span class="kw">const</span> [first, second, ...<span class="var">others</span>] = [<span class="num">1</span>,<span class="num">2</span>,<span class="num">3</span>,<span class="num">4</span>];
+
+<span class="cm">// Quan trọng nhất: dùng trong useState!</span>
+<span class="kw">const</span> [<span class="var">count</span>, <span class="fn">setCount</span>] = <span class="fn">useState</span>(<span class="num">0</span>);
+
+<span class="cm">// Destructuring trong function params</span>
+<span class="kw">const</span> <span class="fn">UserCard</span> = ({ name, age = <span class="num">0</span> }) => (
+  &lt;<span class="tag">div</span>&gt;{name} - {age}&lt;/<span class="tag">div</span>&gt;
+);</pre>
+    </div>
+    <div class="code-block">
+      <div class="code-header"><span class="code-lang-dot" style="background:var(--accent4)"></span>Spread Operator (...)</div>
+      <pre><span class="cm">// Spread object — copy + merge</span>
+<span class="kw">const</span> <span class="var">base</span> = { a: <span class="num">1</span>, b: <span class="num">2</span> };
+<span class="kw">const</span> <span class="var">ext</span> = { ...<span class="var">base</span>, c: <span class="num">3</span> };
+<span class="cm">// { a:1, b:2, c:3 }</span>
+
+<span class="cm">// Override property:</span>
+<span class="kw">const</span> <span class="var">upd</span> = { ...<span class="var">base</span>, b: <span class="num">99</span> };
+<span class="cm">// { a:1, b:99 }</span>
+
+<span class="cm">// Spread array</span>
+<span class="kw">const</span> <span class="var">a</span> = [<span class="num">1</span>, <span class="num">2</span>], <span class="var">b</span> = [<span class="num">3</span>, <span class="num">4</span>];
+<span class="kw">const</span> <span class="var">all</span> = [...<span class="var">a</span>, ...<span class="var">b</span>]; <span class="cm">// [1,2,3,4]</span>
+
+<span class="cm">// CRITICAL trong React State!</span>
+<span class="cm">// Immutable update pattern:</span>
+<span class="fn">setUser</span>(<span class="var">prev</span> => ({
+  ...<span class="var">prev</span>,
+  name: <span class="str">"New Name"</span>
+}));
+
+<span class="fn">setItems</span>(<span class="var">prev</span> => [...<span class="var">prev</span>, newItem]);
+
+<span class="fn">setItems</span>(<span class="var">prev</span> =>
+  <span class="var">prev</span>.filter(<span class="var">i</span> => <span class="var">i</span>.id !== id)
+);</pre>
+    </div>
+  </div>
+
+  <div class="section-label">4. Promise & Async/Await</div>
+  <div class="full-code-block">
+    <div class="code-header"><span class="code-lang-dot" style="background:var(--accent4)"></span>Async patterns — cực kỳ quan trọng</div>
+    <pre><span class="cm">// ❌ Callback hell</span>
+<span class="fn">fetchUser</span>(<span class="var">id</span>, (<span class="var">user</span>) => {
+  <span class="fn">fetchPosts</span>(<span class="var">user</span>.id, (<span class="var">posts</span>) => {
+    <span class="fn">fetchComments</span>(<span class="var">posts</span>[<span class="num">0</span>].id, () => { <span class="cm">/* ... */</span> });
+  });
+});
+
+<span class="cm">// ✅ Promise chain</span>
+<span class="fn">fetchUser</span>(<span class="var">id</span>)
+  .then(<span class="var">user</span> => <span class="fn">fetchPosts</span>(<span class="var">user</span>.id))
+  .then(<span class="var">posts</span> => <span class="fn">fetchComments</span>(<span class="var">posts</span>[<span class="num">0</span>].id))
+  .catch(<span class="var">err</span> => <span class="fn">console</span>.error(<span class="var">err</span>));
+
+<span class="cm">// ✅✅ Async/Await — đẹp và dễ đọc nhất</span>
+<span class="kw">const</span> <span class="fn">loadData</span> = <span class="kw">async</span> () => {
+  <span class="kw">try</span> {
+    <span class="kw">const</span> <span class="var">user</span>  = <span class="kw">await</span> <span class="fn">fetchUser</span>(<span class="var">id</span>);
+    <span class="kw">const</span> <span class="var">posts</span> = <span class="kw">await</span> <span class="fn">fetchPosts</span>(<span class="var">user</span>.id);
+    <span class="kw">return</span> <span class="var">posts</span>;
+  } <span class="kw">catch</span> (<span class="var">err</span>) {
+    <span class="fn">console</span>.error(<span class="var">err</span>);
+  } <span class="kw">finally</span> {
+    <span class="fn">setLoading</span>(<span class="kw">false</span>); <span class="cm">// luôn chạy dù lỗi hay không</span>
+  }
+};
+
+<span class="cm">// Chạy song song — nhanh hơn nhiều</span>
+<span class="kw">const</span> [<span class="var">users</span>, <span class="var">posts</span>] = <span class="kw">await</span> Promise.all([
+  <span class="fn">fetchUsers</span>(),
+  <span class="fn">fetchPosts</span>()
+]);
+
+<span class="cm">// Promise.allSettled — không throw khi 1 cái lỗi</span>
+<span class="kw">const</span> <span class="var">results</span> = <span class="kw">await</span> Promise.allSettled([<span class="fn">p1</span>(), <span class="fn">p2</span>()]);
+<span class="var">results</span>.forEach(<span class="var">r</span> => {
+  <span class="kw">if</span> (<span class="var">r</span>.status === <span class="str">'fulfilled'</span>) <span class="fn">use</span>(<span class="var">r</span>.value);
+  <span class="kw">if</span> (<span class="var">r</span>.status === <span class="str">'rejected'</span>)  <span class="fn">log</span>(<span class="var">r</span>.reason);
+});</pre>
+  </div>
+
+  <div class="section-label">5. Modern Syntax tiện dụng</div>
+  <div class="full-code-block">
+    <div class="code-header"><span class="code-lang-dot" style="background:var(--accent4)"></span>Optional Chaining, Nullish, Template Literals</div>
+    <pre><span class="cm">// Template literals</span>
+<span class="kw">const</span> <span class="var">msg</span> = `Hello ${<span class="var">name</span>}, bạn ${<span class="var">age</span>} tuổi`;
+
+<span class="cm">// Optional chaining (?.) — tránh crash khi undefined/null</span>
+<span class="kw">const</span> <span class="var">city</span> = <span class="var">user</span>?.<span class="var">address</span>?.<span class="var">city</span>;    <span class="cm">// undefined thay vì crash</span>
+<span class="kw">const</span> <span class="var">len</span>  = <span class="var">user</span>?.<span class="var">hobbies</span>?.length;   <span class="cm">// undefined nếu không có</span>
+<span class="fn">user</span>?.<span class="fn">doSomething</span>?.();                <span class="cm">// gọi fn nếu tồn tại</span>
+
+<span class="cm">// Nullish coalescing (??) — fallback CHỈ khi null/undefined</span>
+<span class="cm">// Khác || ở chỗ: 0, "", false vẫn được giữ</span>
+<span class="kw">const</span> <span class="var">n1</span> = <span class="var">data</span>.count || <span class="num">0</span>;  <span class="cm">// nếu count=0 → thành 0 (OK nhưng may mắn)</span>
+<span class="kw">const</span> <span class="var">n2</span> = <span class="var">data</span>.count ?? <span class="num">0</span>;  <span class="cm">// nếu count=0 → vẫn là 0 ✅ rõ ràng hơn</span>
+<span class="kw">const</span> <span class="var">s1</span> = <span class="var">data</span>.name  || <span class="str">"?"</span>; <span class="cm">// nếu name="" → thành "?" ❌ bug!</span>
+<span class="kw">const</span> <span class="var">s2</span> = <span class="var">data</span>.name  ?? <span class="str">"?"</span>; <span class="cm">// nếu name="" → vẫn là "" ✅</span>
+
+<span class="cm">// Short-circuit — cực dùng trong JSX</span>
+{<span class="var">isLoading</span> && &lt;<span class="tag">Spinner</span> /&gt;}          <span class="cm">// render nếu true</span>
+{!<span class="var">isLoading</span> && &lt;<span class="tag">Content</span> /&gt;}         <span class="cm">// render nếu false</span>
+{<span class="var">error</span> || <span class="var">user</span>?.name || <span class="str">"N/A"</span>}      <span class="cm">// fallback chain</span>
+
+<span class="cm">// Logical assignment operators (ES2021)</span>
+<span class="var">user</span>.name ||= <span class="str">"Anonymous"</span>;  <span class="cm">// gán nếu falsy</span>
+<span class="var">user</span>.data ??= {};             <span class="cm">// gán nếu null/undefined</span>
+
+<span class="cm">// Object.keys / values / entries</span>
+<span class="kw">const</span> <span class="var">obj</span> = { a: <span class="num">1</span>, b: <span class="num">2</span>, c: <span class="num">3</span> };
+Object.keys(<span class="var">obj</span>)    <span class="cm">// ["a","b","c"]</span>
+Object.values(<span class="var">obj</span>)  <span class="cm">// [1,2,3]</span>
+Object.entries(<span class="var">obj</span>) <span class="cm">// [["a",1],["b",2],["c",3]]</span></pre>
+  </div>
+</div>
+
+<!-- ======= TS ======= -->
+<div class="section-page" id="page-ts">
+  <div class="page-header">
+    <div class="page-badge" style="background:rgba(49,120,198,.2);color:#5ba3e0">II — TYPESCRIPT</div>
+    <div class="page-title">TypeScript Từ Gốc</div>
+    <div class="page-desc">TypeScript = JavaScript + kiểu dữ liệu tĩnh. Catch lỗi sớm, autocomplete tốt, code dễ maintain.</div>
+  </div>
+
+  <div class="section-label">1. Basic Types</div>
+  <div class="full-code-block">
+    <div class="code-header"><span class="code-lang-dot" style="background:#3178c6"></span>Types cơ bản</div>
+    <pre><span class="cm">// Primitives</span>
+<span class="kw">const</span> <span class="var">name</span>:    <span class="typ">string</span>  = <span class="str">"Alice"</span>;
+<span class="kw">const</span> <span class="var">age</span>:     <span class="typ">number</span>  = <span class="num">25</span>;
+<span class="kw">const</span> <span class="var">isAdmin</span>: <span class="typ">boolean</span> = <span class="kw">true</span>;
+<span class="kw">const</span> <span class="var">id</span>:      <span class="typ">bigint</span>  = <span class="num">100n</span>;
+
+<span class="cm">// Arrays</span>
+<span class="kw">const</span> <span class="var">ids</span>:   <span class="typ">number</span>[]        = [<span class="num">1</span>, <span class="num">2</span>, <span class="num">3</span>];
+<span class="kw">const</span> <span class="var">names</span>: <span class="typ">Array</span>&lt;<span class="typ">string</span>&gt;   = [<span class="str">"a"</span>, <span class="str">"b"</span>];
+
+<span class="cm">// Tuple — fixed length + fixed types</span>
+<span class="kw">const</span> <span class="var">point</span>: [<span class="typ">number</span>, <span class="typ">number</span>]       = [<span class="num">10</span>, <span class="num">20</span>];
+<span class="kw">const</span> <span class="var">entry</span>: [<span class="typ">string</span>, <span class="typ">number</span>, <span class="typ">boolean</span>] = [<span class="str">"age"</span>, <span class="num">25</span>, <span class="kw">true</span>];
+
+<span class="cm">// Union — nhiều type</span>
+<span class="kw">let</span> <span class="var">id2</span>: <span class="typ">string</span> | <span class="typ">number</span>;
+<span class="var">id2</span> = <span class="str">"abc"</span>; <span class="cm">// ✅</span>
+<span class="var">id2</span> = <span class="num">123</span>;   <span class="cm">// ✅</span>
+
+<span class="cm">// Literal types — giá trị cụ thể</span>
+<span class="kw">type</span> <span class="typ">Direction</span> = <span class="str">"left"</span> | <span class="str">"right"</span> | <span class="str">"up"</span> | <span class="str">"down"</span>;
+<span class="kw">type</span> <span class="typ">Status</span>    = <span class="str">"idle"</span> | <span class="str">"loading"</span> | <span class="str">"success"</span> | <span class="str">"error"</span>;
+
+<span class="cm">// any vs unknown</span>
+<span class="kw">let</span> <span class="var">bad</span>:  <span class="typ">any</span>     = <span class="str">"anything"</span>; <span class="cm">// mất type safety ❌</span>
+<span class="kw">let</span> <span class="var">safe</span>: <span class="typ">unknown</span> = <span class="fn">getData</span>();  <span class="cm">// phải type check trước khi dùng ✅</span>
+<span class="kw">if</span> (<span class="kw">typeof</span> <span class="var">safe</span> === <span class="str">'string'</span>) {
+  <span class="fn">console</span>.log(<span class="var">safe</span>.toUpperCase()); <span class="cm">// OK sau khi check</span>
+}
+
+<span class="cm">// void và never</span>
+<span class="kw">const</span> <span class="fn">log</span> = (<span class="var">msg</span>: <span class="typ">string</span>): <span class="typ">void</span> => { <span class="fn">console</span>.log(<span class="var">msg</span>); };
+<span class="kw">const</span> <span class="fn">fail</span> = (<span class="var">msg</span>: <span class="typ">string</span>): <span class="typ">never</span> => { <span class="kw">throw new</span> <span class="typ">Error</span>(<span class="var">msg</span>); };</pre>
+  </div>
+
+  <div class="section-label">2. Interface & Type Alias</div>
+  <div class="code-compare">
+    <div class="code-block">
+      <div class="code-header"><span class="code-lang-dot" style="background:#3178c6"></span>Interface</div>
+      <pre><span class="kw">interface</span> <span class="typ">User</span> {
+  id:            <span class="typ">number</span>;
+  name:          <span class="typ">string</span>;
+  email?:        <span class="typ">string</span>;     <span class="cm">// optional</span>
+  <span class="kw">readonly</span> role: <span class="typ">string</span>;    <span class="cm">// immutable</span>
+}
+
+<span class="cm">// Extend</span>
+<span class="kw">interface</span> <span class="typ">AdminUser</span> <span class="kw">extends</span> <span class="typ">User</span> {
+  permissions: <span class="typ">string</span>[];
+}
+
+<span class="cm">// Declaration merging (chỉ interface)</span>
+<span class="kw">interface</span> <span class="typ">User</span> {
+  avatar?: <span class="typ">string</span>; <span class="cm">// thêm vào interface cũ</span>
+}
+
+<span class="cm">// Dùng cho React Props:</span>
+<span class="kw">interface</span> <span class="typ">ButtonProps</span> {
+  label:     <span class="typ">string</span>;
+  onClick:   () => <span class="typ">void</span>;
+  disabled?: <span class="typ">boolean</span>;
+  variant?:  <span class="str">"primary"</span> | <span class="str">"secondary"</span>;
+  children?: <span class="typ">React.ReactNode</span>;
+}</pre>
+    </div>
+    <div class="code-block">
+      <div class="code-header"><span class="code-lang-dot" style="background:#3178c6"></span>Type Alias</div>
+      <pre><span class="kw">type</span> <span class="typ">User</span> = {
+  id:   <span class="typ">number</span>;
+  name: <span class="typ">string</span>;
+};
+
+<span class="cm">// Intersection (&amp;) = merge types</span>
+<span class="kw">type</span> <span class="typ">AdminUser</span> = <span class="typ">User</span> &amp; {
+  permissions: <span class="typ">string</span>[];
+};
+
+<span class="cm">// Type alias flexible hơn:</span>
+<span class="kw">type</span> <span class="typ">ID</span>       = <span class="typ">string</span> | <span class="typ">number</span>;
+<span class="kw">type</span> <span class="typ">Callback</span> = () => <span class="typ">void</span>;
+<span class="kw">type</span> <span class="typ">Pair</span>     = [<span class="typ">number</span>, <span class="typ">number</span>];
+<span class="kw">type</span> <span class="typ">Dict</span>     = Record&lt;<span class="typ">string</span>, <span class="typ">unknown</span>&gt;;
+
+<span class="cm">// Khi nào dùng cái nào?</span>
+<span class="cm">// Interface → object shapes, classes,</span>
+<span class="cm">//             React props, có thể extend</span>
+<span class="cm">// Type → union, primitives,</span>
+<span class="cm">//        computed/mapped types</span>
+<span class="cm">// Thực tế: dùng cả hai đều ổn ✅</span></pre>
+    </div>
+  </div>
+
+  <div class="section-label">3. Generics — Viết code tái sử dụng</div>
+  <div class="full-code-block">
+    <div class="code-header"><span class="code-lang-dot" style="background:#3178c6"></span>Generics</div>
+    <pre><span class="cm">// Generic function — T là "placeholder" cho type</span>
+<span class="kw">function</span> <span class="fn">identity</span>&lt;<span class="typ">T</span>&gt;(<span class="var">arg</span>: <span class="typ">T</span>): <span class="typ">T</span> { <span class="kw">return</span> <span class="var">arg</span>; }
+<span class="fn">identity</span>&lt;<span class="typ">string</span>&gt;(<span class="str">"hello"</span>); <span class="cm">// T = string</span>
+<span class="fn">identity</span>(<span class="num">42</span>);              <span class="cm">// T inferred = number</span>
+
+<span class="cm">// Generic interface — rất phổ biến cho API</span>
+<span class="kw">interface</span> <span class="typ">ApiResponse</span>&lt;<span class="typ">T</span>&gt; {
+  data:    <span class="typ">T</span>;
+  status:  <span class="typ">number</span>;
+  message: <span class="typ">string</span>;
+}
+<span class="kw">type</span> <span class="typ">UserResponse</span>  = <span class="typ">ApiResponse</span>&lt;<span class="typ">User</span>&gt;;
+<span class="kw">type</span> <span class="typ">PostsResponse</span> = <span class="typ">ApiResponse</span>&lt;<span class="typ">Post</span>[]&gt;;
+
+<span class="cm">// Generic với constraint</span>
+<span class="kw">function</span> <span class="fn">getLength</span>&lt;<span class="typ">T</span> <span class="kw">extends</span> { length: <span class="typ">number</span> }&gt;(<span class="var">arg</span>: <span class="typ">T</span>): <span class="typ">number</span> {
+  <span class="kw">return</span> <span class="var">arg</span>.length;
+}
+<span class="fn">getLength</span>(<span class="str">"hello"</span>); <span class="cm">// 5 ✅ (string có .length)</span>
+<span class="fn">getLength</span>([<span class="num">1</span>,<span class="num">2</span>,<span class="num">3</span>]); <span class="cm">// 3 ✅ (array có .length)</span>
+<span class="fn">getLength</span>(<span class="num">123</span>);     <span class="cm">// ❌ Error (number không có .length)</span>
+
+<span class="cm">// ====== Utility Types HAY DÙNG ======</span>
+<span class="kw">type</span> <span class="typ">PartialUser</span>  = Partial&lt;<span class="typ">User</span>&gt;;          <span class="cm">// tất cả optional</span>
+<span class="kw">type</span> <span class="typ">RequiredUser</span> = Required&lt;<span class="typ">User</span>&gt;;         <span class="cm">// tất cả required</span>
+<span class="kw">type</span> <span class="typ">ReadUser</span>     = Readonly&lt;<span class="typ">User</span>&gt;;         <span class="cm">// tất cả readonly</span>
+<span class="kw">type</span> <span class="typ">PickUser</span>     = Pick&lt;<span class="typ">User</span>, <span class="str">"id"</span>|<span class="str">"name"</span>&gt;; <span class="cm">// chỉ lấy fields</span>
+<span class="kw">type</span> <span class="typ">OmitUser</span>     = Omit&lt;<span class="typ">User</span>, <span class="str">"password"</span>&gt;; <span class="cm">// bỏ fields</span>
+<span class="kw">type</span> <span class="typ">StringMap</span>    = Record&lt;<span class="typ">string</span>, <span class="typ">number</span>&gt;; <span class="cm">// map type</span>
+<span class="kw">type</span> <span class="typ">R</span>            = ReturnType&lt;<span class="kw">typeof</span> <span class="fn">fetchUser</span>&gt;; <span class="cm">// lấy return type</span></pre>
+  </div>
+
+  <div class="section-label">4. TypeScript với React</div>
+  <div class="full-code-block">
+    <div class="code-header"><span class="code-lang-dot" style="background:#3178c6"></span>TypeScript + React patterns thực tế</div>
+    <pre><span class="kw">import</span> { useState, useRef, FC, ReactNode } <span class="kw">from</span> <span class="str">'react'</span>;
+
+<span class="cm">// Typing Props</span>
+<span class="kw">interface</span> <span class="typ">CardProps</span> {
+  title:    <span class="typ">string</span>;
+  children: <span class="typ">ReactNode</span>;         <span class="cm">// bất kỳ JSX nào</span>
+  onClose?: () => <span class="typ">void</span>;        <span class="cm">// optional callback</span>
+  style?:   React.CSSProperties; <span class="cm">// style object</span>
+}
+
+<span class="kw">const</span> <span class="fn">Card</span>: <span class="typ">FC</span>&lt;<span class="typ">CardProps</span>&gt; = ({ title, children, onClose }) => (
+  &lt;<span class="tag">div</span>&gt;
+    &lt;<span class="tag">h2</span>&gt;{title}&lt;/<span class="tag">h2</span>&gt;
+    {children}
+    {onClose &amp;&amp; &lt;<span class="tag">button</span> <span class="attr">onClick</span>={onClose}&gt;✕&lt;/<span class="tag">button</span>&gt;}
+  &lt;/<span class="tag">div</span>&gt;
+);
+
+<span class="cm">// Typing useState</span>
+<span class="kw">const</span> [<span class="var">user</span>, <span class="fn">setUser</span>]       = <span class="fn">useState</span>&lt;<span class="typ">User</span> | <span class="kw">null</span>&gt;(<span class="kw">null</span>);
+<span class="kw">const</span> [<span class="var">items</span>, <span class="fn">setItems</span>]     = <span class="fn">useState</span>&lt;<span class="typ">string</span>[]&gt;([]);
+<span class="kw">const</span> [<span class="var">status</span>, <span class="fn">setStatus</span>]   = <span class="fn">useState</span>&lt;<span class="typ">Status</span>&gt;(<span class="str">"idle"</span>);
+
+<span class="cm">// Typing useRef</span>
+<span class="kw">const</span> <span class="var">inputRef</span> = <span class="fn">useRef</span>&lt;<span class="typ">HTMLInputElement</span>&gt;(<span class="kw">null</span>);
+<span class="kw">const</span> <span class="var">divRef</span>   = <span class="fn">useRef</span>&lt;<span class="typ">HTMLDivElement</span>&gt;(<span class="kw">null</span>);
+
+<span class="cm">// Typing events</span>
+<span class="kw">const</span> <span class="fn">onChange</span> = (<span class="var">e</span>: <span class="typ">React.ChangeEvent</span>&lt;<span class="typ">HTMLInputElement</span>&gt;) => {
+  <span class="fn">console</span>.log(<span class="var">e</span>.target.value);
+};
+<span class="kw">const</span> <span class="fn">onSubmit</span> = (<span class="var">e</span>: <span class="typ">React.FormEvent</span>&lt;<span class="typ">HTMLFormElement</span>&gt;) => {
+  <span class="var">e</span>.<span class="fn">preventDefault</span>();
+};
+<span class="kw">const</span> <span class="fn">onClick</span>  = (<span class="var">e</span>: <span class="typ">React.MouseEvent</span>&lt;<span class="typ">HTMLButtonElement</span>&gt;) => {};</pre>
+  </div>
+</div>
+
+<!-- ======= REACT BASIC ======= -->
+<div class="section-page" id="page-rb">
+  <div class="page-header">
+    <div class="page-badge" style="background:rgba(97,218,251,.15);color:#61dafb">III — REACT BASIC</div>
+    <div class="page-title">React Cơ Bản — Từng Khái Niệm</div>
+    <div class="page-desc">Hiểu đúng React từ gốc. Mỗi concept đều có so sánh Angular tương đương.</div>
+  </div>
+
+  <div class="section-label">1. Component — Đơn vị cơ bản</div>
+  <div class="code-compare">
+    <div class="code-block">
+      <div class="code-header"><span class="code-lang-dot" style="background:#61dafb"></span>React Component</div>
+      <pre><span class="cm">// Function Component (modern React)</span>
+<span class="kw">const</span> <span class="fn">Hello</span> = () => &lt;<span class="tag">h1</span>&gt;Hello!&lt;/<span class="tag">h1</span>&gt;;
+
+<span class="cm">// Nhận props + TypeScript</span>
+<span class="kw">interface</span> <span class="typ">Props</span> {
+  name: <span class="typ">string</span>;
+  age?: <span class="typ">number</span>;  <span class="cm">// optional</span>
+}
+
+<span class="kw">const</span> <span class="fn">UserCard</span> = ({ name, age = <span class="num">0</span> }: <span class="typ">Props</span>) => (
+  &lt;<span class="tag">div</span> <span class="attr">className</span>=<span class="str">"card"</span>&gt;
+    &lt;<span class="tag">h2</span>&gt;{name}&lt;/<span class="tag">h2</span>&gt;
+    &lt;<span class="tag">p</span>&gt;Age: {age}&lt;/<span class="tag">p</span>&gt;
+  &lt;/<span class="tag">div</span>&gt;
+);
+
+<span class="cm">// Compose components</span>
+<span class="kw">const</span> <span class="fn">App</span> = () => (
+  &lt;<span class="tag">div</span>&gt;
+    &lt;<span class="tag">UserCard</span> <span class="attr">name</span>=<span class="str">"Alice"</span> <span class="attr">age</span>={<span class="num">25</span>} /&gt;
+    &lt;<span class="tag">UserCard</span> <span class="attr">name</span>=<span class="str">"Bob"</span> /&gt;
+  &lt;/<span class="tag">div</span>&gt;
+);
+
+<span class="cm">// Props = @Input() của Angular</span>
+<span class="cm">// JSX   = Template của Angular</span></pre>
+    </div>
+    <div class="code-block">
+      <div class="code-header"><span class="code-lang-dot" style="background:var(--accent2)"></span>Angular tương đương</div>
+      <pre><span class="cm">// user-card.component.ts</span>
+<span class="kw">@Component</span>({
+  selector: <span class="str">'app-user-card'</span>,
+  template: `
+    &lt;<span class="tag">div</span> <span class="attr">class</span>=<span class="str">"card"</span>&gt;
+      &lt;<span class="tag">h2</span>&gt;{{ name }}&lt;/<span class="tag">h2</span>&gt;
+      &lt;<span class="tag">p</span>&gt;Age: {{ age }}&lt;/<span class="tag">p</span>&gt;
+    &lt;/<span class="tag">div</span>&gt;
+  `
+})
+<span class="kw">export class</span> <span class="typ">UserCardComponent</span> {
+  <span class="kw">@Input</span>() name!: <span class="typ">string</span>;
+  <span class="kw">@Input</span>() age = <span class="num">0</span>;
+}
+
+<span class="cm">// Dùng trong template:</span>
+<span class="cm">// &lt;app-user-card</span>
+<span class="cm">//   name="Alice"</span>
+<span class="cm">//   [age]="25"&gt;</span>
+<span class="cm">// &lt;/app-user-card&gt;</span></pre>
+    </div>
+  </div>
+
+  <div class="section-label">2. JSX Rules — Syntax bắt buộc biết</div>
+  <div class="full-code-block">
+    <div class="code-header"><span class="code-lang-dot" style="background:#61dafb"></span>JSX = JavaScript + XML — các quy tắc quan trọng</div>
+    <pre><span class="kw">const</span> <span class="fn">App</span> = () => {
+  <span class="kw">const</span> <span class="var">isOk</span>  = <span class="kw">true</span>;
+  <span class="kw">const</span> <span class="var">items</span> = [<span class="str">"Apple"</span>, <span class="str">"Banana"</span>];
+  <span class="kw">const</span> <span class="var">count</span> = <span class="num">0</span>; <span class="cm">// careful: 0 renders as "0"!</span>
+
+  <span class="kw">return</span> (
+    <span class="cm">// 1. Một root element, hoặc Fragment &lt;&gt;&lt;/&gt;</span>
+    &lt;&gt;
+      <span class="cm">// 2. class → className (JS reserved word)</span>
+      &lt;<span class="tag">div</span> <span class="attr">className</span>=<span class="str">"container"</span>&gt;&lt;/<span class="tag">div</span>&gt;
+
+      <span class="cm">// 3. for → htmlFor (label)</span>
+      &lt;<span class="tag">label</span> <span class="attr">htmlFor</span>=<span class="str">"input"</span>&gt;Name&lt;/<span class="tag">label</span>&gt;
+
+      <span class="cm">// 4. Conditional rendering</span>
+      {<span class="var">isOk</span> && &lt;<span class="tag">p</span>&gt;OK!&lt;/<span class="tag">p</span>&gt;}        <span class="cm">// render if true</span>
+      {<span class="var">count</span> &gt; <span class="num">0</span> && &lt;<span class="tag">p</span>&gt;{count}&lt;/<span class="tag">p</span>&gt;} <span class="cm">// SAFE: dùng > 0 tránh in "0"</span>
+      {<span class="var">isOk</span> ? &lt;<span class="tag">A</span>/&gt; : &lt;<span class="tag">B</span>/&gt;}         <span class="cm">// ternary</span>
+
+      <span class="cm">// 5. List — PHẢI có key unique</span>
+      &lt;<span class="tag">ul</span>&gt;
+        {<span class="var">items</span>.map(<span class="var">item</span> => (
+          &lt;<span class="tag">li</span> <span class="attr">key</span>={item}&gt;{item}&lt;/<span class="tag">li</span>&gt;
+        ))}
+      &lt;/<span class="tag">ul</span>&gt;
+
+      <span class="cm">// 6. Style inline = object, camelCase</span>
+      &lt;<span class="tag">p</span> <span class="attr">style</span>={{ color: <span class="str">"red"</span>, fontSize: <span class="str">"16px"</span> }}&gt;Red&lt;/<span class="tag">p</span>&gt;
+
+      <span class="cm">// 7. Self-closing</span>
+      &lt;<span class="tag">img</span> <span class="attr">src</span>=<span class="str">"x.png"</span> <span class="attr">alt</span>=<span class="str">"X"</span> /&gt;
+      &lt;<span class="tag">input</span> <span class="attr">type</span>=<span class="str">"text"</span> /&gt;
+
+      <span class="cm">// 8. JS expression trong {}</span>
+      &lt;<span class="tag">p</span>&gt;{<span class="num">2</span> + <span class="num">2</span>}&lt;/<span class="tag">p</span>&gt;
+      &lt;<span class="tag">p</span>&gt;{<span class="var">user</span>?.name?.toUpperCase()}&lt;/<span class="tag">p</span>&gt;
+    &lt;/&gt;
+  );
+};</pre>
+  </div>
+
+  <div class="section-label">3. useState — Quản lý state local</div>
+  <div class="code-compare">
+    <div class="code-block">
+      <div class="code-header"><span class="code-lang-dot" style="background:#61dafb"></span>useState patterns</div>
+      <pre><span class="kw">import</span> { useState } <span class="kw">from</span> <span class="str">'react'</span>;
+
+<span class="kw">const</span> <span class="fn">Counter</span> = () => {
+  <span class="kw">const</span> [<span class="var">count</span>, <span class="fn">setCount</span>] = <span class="fn">useState</span>(<span class="num">0</span>);
+  <span class="kw">const</span> [<span class="var">user</span>, <span class="fn">setUser</span>]   = <span class="fn">useState</span>&lt;<span class="typ">User</span> | <span class="kw">null</span>&gt;(<span class="kw">null</span>);
+  <span class="kw">const</span> [<span class="var">list</span>, <span class="fn">setList</span>]   = <span class="fn">useState</span>&lt;<span class="typ">string</span>[]&gt;([]);
+
+  <span class="cm">// Update đơn giản</span>
+  <span class="kw">const</span> <span class="fn">inc</span> = () => <span class="fn">setCount</span>(<span class="var">count</span> + <span class="num">1</span>);
+
+  <span class="cm">// Update với prev (an toàn hơn trong async)</span>
+  <span class="kw">const</span> <span class="fn">inc2</span> = () => <span class="fn">setCount</span>(<span class="var">prev</span> => <span class="var">prev</span> + <span class="num">1</span>);
+
+  <span class="cm">// Update object — PHẢI spread!</span>
+  <span class="kw">const</span> <span class="fn">updateName</span> = () => <span class="fn">setUser</span>(<span class="var">prev</span> => ({
+    ...<span class="var">prev</span>!,
+    name: <span class="str">"New Name"</span>
+  }));
+
+  <span class="cm">// Add to array</span>
+  <span class="kw">const</span> <span class="fn">add</span> = (<span class="var">item</span>: <span class="typ">string</span>) =>
+    <span class="fn">setList</span>(<span class="var">prev</span> => [...<span class="var">prev</span>, <span class="var">item</span>]);
+
+  <span class="cm">// Remove from array</span>
+  <span class="kw">const</span> <span class="fn">remove</span> = (<span class="var">idx</span>: <span class="typ">number</span>) =>
+    <span class="fn">setList</span>(<span class="var">prev</span> => <span class="var">prev</span>.filter((_, <span class="var">i</span>) => <span class="var">i</span> !== <span class="var">idx</span>));
+
+  <span class="kw">return</span> &lt;<span class="tag">div</span>&gt;{count}&lt;/<span class="tag">div</span>&gt;;
+};</pre>
+    </div>
+    <div class="code-block">
+      <div class="code-header"><span class="code-lang-dot" style="background:var(--accent2)"></span>Angular tương đương</div>
+      <pre><span class="kw">@Component</span>({
+  template: `
+    &lt;<span class="tag">p</span>&gt;{{ count }}&lt;/<span class="tag">p</span>&gt;
+    &lt;<span class="tag">button</span> (<span class="attr">click</span>)=<span class="str">"inc()"</span>&gt;+&lt;/<span class="tag">button</span>&gt;
+  `
+})
+<span class="kw">export class</span> <span class="typ">CounterComponent</span> {
+  <span class="cm">// Class property = state React</span>
+  count = <span class="num">0</span>;
+  inc() { <span class="kw">this</span>.count++; }
+
+  <span class="cm">// Angular 17+ Signals (giống useState):</span>
+  count = <span class="fn">signal</span>(<span class="num">0</span>);
+  <span class="fn">inc</span>() { <span class="kw">this</span>.count.<span class="fn">update</span>(<span class="var">v</span> => <span class="var">v</span> + <span class="num">1</span>); }
+
+  <span class="cm">// React → Angular map:</span>
+  <span class="cm">// useState(0)     ↔ signal(0)</span>
+  <span class="cm">// setCount(n)     ↔ count.set(n)</span>
+  <span class="cm">// setCount(p=>p+1)↔ count.update(v=>v+1)</span>
+  <span class="cm">// count (value)   ↔ count() (call fn)</span>
+}</pre>
+    </div>
+  </div>
+
+  <div class="section-label">4. useEffect — Lifecycle & Side Effects</div>
+  <div class="full-code-block">
+    <div class="code-header"><span class="code-lang-dot" style="background:#61dafb"></span>useEffect — thay thế tất cả lifecycle</div>
+    <pre><span class="cm">// useEffect(callback, [dependencies])</span>
+<span class="cm">//   []        → chạy 1 lần sau mount    (ngOnInit)</span>
+<span class="cm">//   [x, y]    → chạy khi x hoặc y đổi  (ngOnChanges)</span>
+<span class="cm">//   (nothing) → chạy sau mỗi render     (ngDoCheck)</span>
+<span class="cm">//   return fn → cleanup trước unmount   (ngOnDestroy)</span>
+
+<span class="kw">const</span> <span class="fn">UserProfile</span> = ({ userId }: { userId: <span class="typ">number</span> }) => {
+  <span class="kw">const</span> [<span class="var">user</span>, <span class="fn">setUser</span>] = <span class="fn">useState</span>&lt;<span class="typ">User</span> | <span class="kw">null</span>&gt;(<span class="kw">null</span>);
+
+  <span class="cm">// 1. Mount once</span>
+  <span class="fn">useEffect</span>(() => {
+    <span class="fn">console</span>.log(<span class="str">'Mounted!'</span>);
+  }, []);
+
+  <span class="cm">// 2. Re-run when userId changes</span>
+  <span class="fn">useEffect</span>(() => {
+    <span class="kw">let</span> <span class="var">cancelled</span> = <span class="kw">false</span>; <span class="cm">// prevent stale setState</span>
+
+    <span class="kw">const</span> <span class="fn">load</span> = <span class="kw">async</span> () => {
+      <span class="kw">const</span> <span class="var">data</span> = <span class="kw">await</span> <span class="fn">fetchUser</span>(<span class="var">userId</span>);
+      <span class="kw">if</span> (!<span class="var">cancelled</span>) <span class="fn">setUser</span>(<span class="var">data</span>);
+    };
+    <span class="fn">load</span>();
+
+    <span class="kw">return</span> () => { <span class="var">cancelled</span> = <span class="kw">true</span>; }; <span class="cm">// cleanup</span>
+  }, [userId]);
+
+  <span class="cm">// 3. Cleanup với subscription / timer / listener</span>
+  <span class="fn">useEffect</span>(() => {
+    <span class="kw">const</span> <span class="var">timer</span> = <span class="fn">setInterval</span>(<span class="fn">tick</span>, <span class="num">1000</span>);
+    <span class="kw">const</span> <span class="fn">handler</span> = (<span class="var">e</span>) => <span class="fn">console</span>.log(<span class="var">e</span>);
+    window.<span class="fn">addEventListener</span>(<span class="str">'resize'</span>, <span class="fn">handler</span>);
+
+    <span class="kw">return</span> () => {             <span class="cm">// ngOnDestroy</span>
+      <span class="fn">clearInterval</span>(<span class="var">timer</span>);
+      window.<span class="fn">removeEventListener</span>(<span class="str">'resize'</span>, <span class="fn">handler</span>);
+    };
+  }, []);
+
+  <span class="kw">return</span> &lt;<span class="tag">div</span>&gt;{<span class="var">user</span>?.name}&lt;/<span class="tag">div</span>&gt;;
+};</pre>
+  </div>
+
+  <div class="tip-box warn"><span>⚠️</span><div><strong>Common mistake:</strong> Đừng đặt async trực tiếp vào useEffect. Tạo async function bên trong rồi gọi nó. <code style="background:#1a1a2e;padding:2px 6px;border-radius:4px">useEffect(async () => ...) // ❌ never do this</code></div></div>
+</div>
+
+<!-- ======= REACT ADV ======= -->
+<div class="section-page" id="page-ra">
+  <div class="page-header">
+    <div class="page-badge" style="background:rgba(255,101,132,.15);color:var(--accent2)">IV — REACT NÂNG CAO</div>
+    <div class="page-title">React Patterns & Performance</div>
+    <div class="page-desc">useContext, Custom Hooks, Memoization, useReducer, useRef — patterns thực tế production.</div>
+  </div>
+
+  <div class="section-label">1. useContext — Tránh Prop Drilling</div>
+  <div class="full-code-block">
+    <div class="code-header"><span class="code-lang-dot" style="background:var(--accent2)"></span>Context API pattern chuẩn</div>
+    <pre><span class="cm">// auth-context.tsx</span>
+<span class="kw">import</span> { createContext, useContext, useState, ReactNode } <span class="kw">from</span> <span class="str">'react'</span>;
+
+<span class="kw">interface</span> <span class="typ">AuthCtx</span> {
+  user:    <span class="typ">User</span> | <span class="kw">null</span>;
+  login:   (<span class="var">creds</span>: <span class="typ">Credentials</span>) => <span class="typ">Promise</span>&lt;<span class="typ">void</span>&gt;;
+  logout:  () => <span class="typ">void</span>;
+  isAdmin: <span class="typ">boolean</span>;
+}
+
+<span class="cm">// 1. Tạo context (null mặc định)</span>
+<span class="kw">const</span> <span class="var">AuthContext</span> = <span class="fn">createContext</span>&lt;<span class="typ">AuthCtx</span> | <span class="kw">null</span>&gt;(<span class="kw">null</span>);
+
+<span class="cm">// 2. Provider — bao bọc app</span>
+<span class="kw">export const</span> <span class="fn">AuthProvider</span> = ({ children }: { children: <span class="typ">ReactNode</span> }) => {
+  <span class="kw">const</span> [<span class="var">user</span>, <span class="fn">setUser</span>] = <span class="fn">useState</span>&lt;<span class="typ">User</span> | <span class="kw">null</span>&gt;(<span class="kw">null</span>);
+
+  <span class="kw">const</span> <span class="fn">login</span> = <span class="kw">async</span> (<span class="var">creds</span>: <span class="typ">Credentials</span>) => {
+    <span class="kw">const</span> <span class="var">data</span> = <span class="kw">await</span> <span class="fn">authApi</span>(<span class="var">creds</span>);
+    <span class="fn">setUser</span>(<span class="var">data</span>);
+  };
+  <span class="kw">const</span> <span class="fn">logout</span> = () => <span class="fn">setUser</span>(<span class="kw">null</span>);
+
+  <span class="kw">return</span> (
+    &lt;<span class="tag">AuthContext.Provider</span> <span class="attr">value</span>={{
+      user,
+      login,
+      logout,
+      isAdmin: <span class="var">user</span>?.role === <span class="str">"admin"</span>
+    }}&gt;
+      {children}
+    &lt;/<span class="tag">AuthContext.Provider</span>&gt;
+  );
+};
+
+<span class="cm">// 3. Custom hook để consume</span>
+<span class="kw">export const</span> <span class="fn">useAuth</span> = () => {
+  <span class="kw">const</span> <span class="var">ctx</span> = <span class="fn">useContext</span>(<span class="var">AuthContext</span>);
+  <span class="kw">if</span> (!<span class="var">ctx</span>) <span class="kw">throw new</span> <span class="typ">Error</span>(<span class="str">'useAuth must be inside AuthProvider'</span>);
+  <span class="kw">return</span> <span class="var">ctx</span>;
+};
+
+<span class="cm">// App.tsx</span>
+<span class="kw">const</span> <span class="fn">App</span> = () => (
+  &lt;<span class="tag">AuthProvider</span>&gt;
+    &lt;<span class="tag">Router</span>&gt;...&lt;/<span class="tag">Router</span>&gt;
+  &lt;/<span class="tag">AuthProvider</span>&gt;
+);
+
+<span class="cm">// Anywhere in the tree:</span>
+<span class="kw">const</span> <span class="fn">Header</span> = () => {
+  <span class="kw">const</span> { user, logout, isAdmin } = <span class="fn">useAuth</span>();
+  <span class="kw">return</span> (
+    &lt;<span class="tag">nav</span>&gt;
+      &lt;<span class="tag">span</span>&gt;{user?.name}&lt;/<span class="tag">span</span>&gt;
+      {isAdmin &amp;&amp; &lt;<span class="tag">AdminPanel</span> /&gt;}
+      &lt;<span class="tag">button</span> <span class="attr">onClick</span>={logout}&gt;Logout&lt;/<span class="tag">button</span>&gt;
+    &lt;/<span class="tag">nav</span>&gt;
+  );
+};</pre>
+  </div>
+
+  <div class="section-label">2. Custom Hooks — Tái sử dụng logic</div>
+  <div class="code-compare">
+    <div class="code-block">
+      <div class="code-header"><span class="code-lang-dot" style="background:var(--accent2)"></span>useFetch</div>
+      <pre><span class="kw">function</span> <span class="fn">useFetch</span>&lt;<span class="typ">T</span>&gt;(<span class="var">url</span>: <span class="typ">string</span>) {
+  <span class="kw">const</span> [<span class="var">data</span>, <span class="fn">setData</span>]       = <span class="fn">useState</span>&lt;<span class="typ">T</span>|<span class="kw">null</span>&gt;(<span class="kw">null</span>);
+  <span class="kw">const</span> [<span class="var">loading</span>, <span class="fn">setLoading</span>] = <span class="fn">useState</span>(<span class="kw">true</span>);
+  <span class="kw">const</span> [<span class="var">error</span>, <span class="fn">setError</span>]     = <span class="fn">useState</span>&lt;<span class="typ">Error</span>|<span class="kw">null</span>&gt;(<span class="kw">null</span>);
+
+  <span class="fn">useEffect</span>(() => {
+    <span class="kw">let</span> <span class="var">active</span> = <span class="kw">true</span>;
+    <span class="fn">setLoading</span>(<span class="kw">true</span>);
+    <span class="fn">fetch</span>(<span class="var">url</span>)
+      .then(<span class="var">r</span> => {
+        <span class="kw">if</span> (!<span class="var">r</span>.ok) <span class="kw">throw new</span> <span class="typ">Error</span>(<span class="var">r</span>.statusText);
+        <span class="kw">return</span> <span class="var">r</span>.<span class="fn">json</span>();
+      })
+      .then(<span class="var">d</span>  => { <span class="kw">if</span> (<span class="var">active</span>) <span class="fn">setData</span>(<span class="var">d</span>); })
+      .catch(<span class="var">e</span>  => { <span class="kw">if</span> (<span class="var">active</span>) <span class="fn">setError</span>(<span class="var">e</span>); })
+      .finally(() => { <span class="kw">if</span> (<span class="var">active</span>) <span class="fn">setLoading</span>(<span class="kw">false</span>); });
+    <span class="kw">return</span> () => { <span class="var">active</span> = <span class="kw">false</span>; };
+  }, [<span class="var">url</span>]);
+
+  <span class="kw">return</span> { data, loading, error };
+}
+
+<span class="cm">// Dùng:</span>
+<span class="kw">const</span> <span class="fn">Users</span> = () => {
+  <span class="kw">const</span> { data, loading, error } =
+    <span class="fn">useFetch</span>&lt;<span class="typ">User</span>[]&gt;(<span class="str">'/api/users'</span>);
+  <span class="kw">if</span> (<span class="var">loading</span>) <span class="kw">return</span> &lt;<span class="tag">Spinner</span>/&gt;;
+  <span class="kw">if</span> (<span class="var">error</span>)   <span class="kw">return</span> &lt;<span class="tag">p</span>&gt;Error&lt;/<span class="tag">p</span>&gt;;
+  <span class="kw">return</span> &lt;<span class="tag">div</span>&gt;{<span class="var">data</span>?.length} users&lt;/<span class="tag">div</span>&gt;;
+};</pre>
+    </div>
+    <div class="code-block">
+      <div class="code-header"><span class="code-lang-dot" style="background:var(--accent2)"></span>useDebounce & useLocalStorage</div>
+      <pre><span class="cm">// useDebounce — delay update</span>
+<span class="kw">function</span> <span class="fn">useDebounce</span>&lt;<span class="typ">T</span>&gt;(<span class="var">value</span>: <span class="typ">T</span>, <span class="var">delay</span>: <span class="typ">number</span>): <span class="typ">T</span> {
+  <span class="kw">const</span> [<span class="var">debounced</span>, <span class="fn">setDebounced</span>] = <span class="fn">useState</span>(<span class="var">value</span>);
+  <span class="fn">useEffect</span>(() => {
+    <span class="kw">const</span> <span class="var">t</span> = <span class="fn">setTimeout</span>(() => <span class="fn">setDebounced</span>(<span class="var">value</span>), <span class="var">delay</span>);
+    <span class="kw">return</span> () => <span class="fn">clearTimeout</span>(<span class="var">t</span>);
+  }, [<span class="var">value</span>, <span class="var">delay</span>]);
+  <span class="kw">return</span> <span class="var">debounced</span>;
+}
+
+<span class="cm">// Search với debounce:</span>
+<span class="kw">const</span> [<span class="var">q</span>, <span class="fn">setQ</span>] = <span class="fn">useState</span>(<span class="str">""</span>);
+<span class="kw">const</span> <span class="var">debouncedQ</span> = <span class="fn">useDebounce</span>(<span class="var">q</span>, <span class="num">300</span>);
+<span class="cm">// chỉ search khi user dừng gõ 300ms</span>
+
+<span class="cm">// useLocalStorage</span>
+<span class="kw">function</span> <span class="fn">useLocalStorage</span>&lt;<span class="typ">T</span>&gt;(<span class="var">key</span>: <span class="typ">string</span>, <span class="var">init</span>: <span class="typ">T</span>) {
+  <span class="kw">const</span> [<span class="var">val</span>, <span class="fn">setVal</span>] = <span class="fn">useState</span>&lt;<span class="typ">T</span>&gt;(() => {
+    <span class="kw">try</span> {
+      <span class="kw">const</span> <span class="var">v</span> = localStorage.<span class="fn">getItem</span>(<span class="var">key</span>);
+      <span class="kw">return</span> <span class="var">v</span> ? <span class="fn">JSON</span>.<span class="fn">parse</span>(<span class="var">v</span>) : <span class="var">init</span>;
+    } <span class="kw">catch</span> { <span class="kw">return</span> <span class="var">init</span>; }
+  });
+  <span class="kw">const</span> <span class="fn">set</span> = (<span class="var">v</span>: <span class="typ">T</span>) => {
+    <span class="fn">setVal</span>(<span class="var">v</span>);
+    localStorage.<span class="fn">setItem</span>(<span class="var">key</span>, <span class="fn">JSON</span>.<span class="fn">stringify</span>(<span class="var">v</span>));
+  };
+  <span class="kw">return</span> [<span class="var">val</span>, <span class="fn">set</span>] <span class="kw">as const</span>;
+}</pre>
+    </div>
+  </div>
+
+  <div class="section-label">3. useMemo, useCallback, React.memo</div>
+  <div class="full-code-block">
+    <div class="code-header"><span class="code-lang-dot" style="background:var(--accent2)"></span>Memoization — tối ưu performance</div>
+    <pre><span class="kw">import</span> { useMemo, useCallback, memo } <span class="kw">from</span> <span class="str">'react'</span>;
+
+<span class="cm">// useMemo — cache kết quả tính toán nặng</span>
+<span class="kw">const</span> <span class="fn">DataTable</span> = ({ data, filter, sortBy }: <span class="typ">Props</span>) => {
+  <span class="cm">// Chỉ tính lại khi data/filter/sortBy thay đổi</span>
+  <span class="kw">const</span> <span class="var">processed</span> = <span class="fn">useMemo</span>(() => {
+    <span class="kw">return</span> <span class="var">data</span>
+      .filter(<span class="var">i</span> => <span class="var">i</span>.name.includes(<span class="var">filter</span>))
+      .sort((<span class="var">a</span>, <span class="var">b</span>) => <span class="var">a</span>[<span class="var">sortBy</span>] > <span class="var">b</span>[<span class="var">sortBy</span>] ? <span class="num">1</span> : -<span class="num">1</span>);
+  }, [<span class="var">data</span>, <span class="var">filter</span>, <span class="var">sortBy</span>]);
+
+  <span class="cm">// useCallback — cache function reference cho child memo</span>
+  <span class="kw">const</span> <span class="fn">handleDelete</span> = <span class="fn">useCallback</span>((<span class="var">id</span>: <span class="typ">string</span>) => {
+    <span class="fn">deleteItem</span>(<span class="var">id</span>);
+  }, []); <span class="cm">// stable reference → child không re-render</span>
+
+  <span class="kw">return</span> &lt;<span class="tag">Table</span> <span class="attr">data</span>={processed} <span class="attr">onDelete</span>={handleDelete} /&gt;;
+};
+
+<span class="cm">// React.memo — skip re-render nếu props không thay đổi</span>
+<span class="kw">const</span> <span class="fn">Row</span> = <span class="fn">memo</span>(({ item, onDelete }: <span class="typ">RowProps</span>) => {
+  <span class="fn">console</span>.log(<span class="str">'Row rendered'</span>, <span class="var">item</span>.id);
+  <span class="kw">return</span> (
+    &lt;<span class="tag">tr</span>&gt;
+      &lt;<span class="tag">td</span>&gt;{item.name}&lt;/<span class="tag">td</span>&gt;
+      &lt;<span class="tag">td</span>&gt;
+        &lt;<span class="tag">button</span> <span class="attr">onClick</span>={() => <span class="fn">onDelete</span>(item.id)}&gt;Delete&lt;/<span class="tag">button</span>&gt;
+      &lt;/<span class="tag">td</span>&gt;
+    &lt;/<span class="tag">tr</span>&gt;
+  );
+});
+
+<span class="cm">// useRef — giữ giá trị không gây re-render</span>
+<span class="cm">// + truy cập DOM element</span>
+<span class="kw">const</span> <span class="fn">Form</span> = () => {
+  <span class="kw">const</span> <span class="var">inputRef</span> = <span class="fn">useRef</span>&lt;<span class="typ">HTMLInputElement</span>&gt;(<span class="kw">null</span>);
+  <span class="kw">const</span> <span class="var">prevValue</span> = <span class="fn">useRef</span>(<span class="str">""</span>); <span class="cm">// không trigger re-render</span>
+
+  <span class="kw">const</span> <span class="fn">focus</span> = () => <span class="var">inputRef</span>.current?.<span class="fn">focus</span>();
+
+  <span class="kw">return</span> &lt;<span class="tag">input</span> <span class="attr">ref</span>={inputRef} /&gt;;
+};
+
+<span class="cm">// === RULE OF THUMB ===</span>
+<span class="cm">// memo: component render chậm, props từ parent ít thay đổi</span>
+<span class="cm">// useCallback: function pass xuống memo'd component</span>
+<span class="cm">// useMemo: calculation nặng (> vài ms)</span>
+<span class="cm">// ĐỪNG over-optimize — profile trước khi optimize!</span></pre>
+  </div>
+
+  <div class="section-label">4. useReducer — State phức tạp</div>
+  <div class="full-code-block">
+    <div class="code-header"><span class="code-lang-dot" style="background:var(--accent2)"></span>useReducer = useState cho logic phức tạp</div>
+    <pre><span class="kw">type</span> <span class="typ">Action</span> =
+  | { type: <span class="str">'SET_LOADING'; payload: boolean</span> }
+  | { type: <span class="str">'SET_DATA'; payload: User[] </span>}
+  | { type: <span class="str">'ADD_USER'; payload: User </span>}
+  | { type: <span class="str">'DELETE_USER'; payload: string </span>}
+  | { type: <span class="str">'RESET'</span> };
+
+<span class="kw">interface</span> <span class="typ">State</span> {
+  users:   <span class="typ">User</span>[];
+  loading: <span class="typ">boolean</span>;
+  error:   <span class="typ">string</span> | <span class="kw">null</span>;
+}
+
+<span class="kw">const</span> <span class="var">initialState</span>: <span class="typ">State</span> = { users: [], loading: <span class="kw">false</span>, error: <span class="kw">null</span> };
+
+<span class="kw">const</span> <span class="fn">reducer</span> = (<span class="var">state</span>: <span class="typ">State</span>, <span class="var">action</span>: <span class="typ">Action</span>): <span class="typ">State</span> => {
+  <span class="kw">switch</span> (<span class="var">action</span>.type) {
+    <span class="kw">case</span> <span class="str">'SET_LOADING'</span>:
+      <span class="kw">return</span> { ...<span class="var">state</span>, loading: <span class="var">action</span>.payload };
+    <span class="kw">case</span> <span class="str">'SET_DATA'</span>:
+      <span class="kw">return</span> { ...<span class="var">state</span>, users: <span class="var">action</span>.payload, loading: <span class="kw">false</span> };
+    <span class="kw">case</span> <span class="str">'ADD_USER'</span>:
+      <span class="kw">return</span> { ...<span class="var">state</span>, users: [...<span class="var">state</span>.users, <span class="var">action</span>.payload] };
+    <span class="kw">case</span> <span class="str">'DELETE_USER'</span>:
+      <span class="kw">return</span> { ...<span class="var">state</span>, users: <span class="var">state</span>.users.filter(<span class="var">u</span> => <span class="var">u</span>.id !== <span class="var">action</span>.payload) };
+    <span class="kw">case</span> <span class="str">'RESET'</span>:
+      <span class="kw">return</span> <span class="var">initialState</span>;
+    <span class="kw">default</span>: <span class="kw">return</span> <span class="var">state</span>;
+  }
+};
+
+<span class="kw">const</span> <span class="fn">UserManager</span> = () => {
+  <span class="kw">const</span> [<span class="var">state</span>, <span class="var">dispatch</span>] = <span class="fn">useReducer</span>(<span class="var">reducer</span>, <span class="var">initialState</span>);
+
+  <span class="kw">const</span> <span class="fn">load</span> = <span class="kw">async</span> () => {
+    <span class="var">dispatch</span>({ type: <span class="str">'SET_LOADING'</span>, payload: <span class="kw">true</span> });
+    <span class="kw">const</span> <span class="var">data</span> = <span class="kw">await</span> <span class="fn">fetchUsers</span>();
+    <span class="var">dispatch</span>({ type: <span class="str">'SET_DATA'</span>, payload: <span class="var">data</span> });
+  };
+
+  <span class="kw">return</span> &lt;<span class="tag">div</span>&gt;{<span class="var">state</span>.users.length} users&lt;/<span class="tag">div</span>&gt;;
+};
+
+<span class="cm">// Angular/NgRx tương đương: Actions, Reducers pattern y chang!</span></pre>
+  </div>
+</div>
+
+<!-- ======= LIBS ======= -->
+<div class="section-page" id="page-libs">
+  <div class="page-header">
+    <div class="page-badge" style="background:rgba(67,233,123,.15);color:var(--accent3)">V — LIBS & STATE MANAGEMENT</div>
+    <div class="page-title">Ecosystem: Zustand, Redux, React Query</div>
+    <div class="page-desc">Các thư viện quan trọng. Biết khi nào dùng cái gì.</div>
+  </div>
+
+  <div class="section-label">Khi nào dùng gì?</div>
+  <table class="compare-table">
+    <tr><th>Tool</th><th>Dùng khi</th><th>Không dùng khi</th></tr>
+    <tr><td><strong>useState</strong></td><td>State local, chỉ 1 component cần</td><td>Nhiều component share cùng state</td></tr>
+    <tr><td><strong>useReducer</strong></td><td>Logic phức tạp, nhiều actions</td><td>State đơn giản (useState là đủ)</td></tr>
+    <tr><td><strong>useContext</strong></td><td>Share state nhỏ: theme, auth, i18n</td><td>State update liên tục (performance)</td></tr>
+    <tr><td><strong>Zustand</strong></td><td>Global state, setup nhanh, app vừa</td><td>Cần redux devtools đầy đủ</td></tr>
+    <tr><td><strong>Redux Toolkit</strong></td><td>App lớn, team lớn, cần middleware</td><td>App nhỏ (overkill)</td></tr>
+    <tr><td><strong>React Query</strong></td><td>Mọi thứ liên quan đến server/API</td><td>Client-only UI state</td></tr>
+    <tr><td><strong>Jotai/Recoil</strong></td><td>Atomic state, ưa thích bottom-up</td><td>Team đã quen Redux/Zustand</td></tr>
+  </table>
+
+  <div class="section-label">1. Zustand — đơn giản và mạnh</div>
+  <div class="full-code-block">
+    <div class="code-header"><span class="code-lang-dot" style="background:var(--accent3)"></span>Zustand — global state với minimal boilerplate</div>
+    <pre><span class="kw">import</span> { create } <span class="kw">from</span> <span class="str">'zustand'</span>;
+<span class="kw">import</span> { persist } <span class="kw">from</span> <span class="str">'zustand/middleware'</span>;
+
+<span class="kw">interface</span> <span class="typ">CartStore</span> {
+  items:      <span class="typ">CartItem</span>[];
+  total:      <span class="typ">number</span>;
+  addItem:    (<span class="var">item</span>: <span class="typ">CartItem</span>) => <span class="typ">void</span>;
+  removeItem: (<span class="var">id</span>: <span class="typ">string</span>) => <span class="typ">void</span>;
+  clearCart:  () => <span class="typ">void</span>;
+}
+
+<span class="kw">const</span> <span class="fn">useCartStore</span> = <span class="fn">create</span>&lt;<span class="typ">CartStore</span>&gt;()(
+  <span class="fn">persist</span>(  <span class="cm">// middleware: lưu vào localStorage</span>
+    (<span class="var">set</span>, <span class="var">get</span>) => ({
+      items: [],
+      total: <span class="num">0</span>,
+
+      <span class="fn">addItem</span>: (<span class="var">item</span>) => <span class="fn">set</span>(<span class="var">state</span> => ({
+        items: [...<span class="var">state</span>.items, <span class="var">item</span>],
+        total: <span class="var">state</span>.total + <span class="var">item</span>.price
+      })),
+
+      <span class="fn">removeItem</span>: (<span class="var">id</span>) => <span class="fn">set</span>(<span class="var">state</span> => {
+        <span class="kw">const</span> <span class="var">item</span> = <span class="var">state</span>.items.find(<span class="var">i</span> => <span class="var">i</span>.id === <span class="var">id</span>);
+        <span class="kw">return</span> {
+          items: <span class="var">state</span>.items.filter(<span class="var">i</span> => <span class="var">i</span>.id !== <span class="var">id</span>),
+          total: <span class="var">state</span>.total - (<span class="var">item</span>?.price ?? <span class="num">0</span>)
+        };
+      }),
+
+      <span class="fn">clearCart</span>: () => <span class="fn">set</span>({ items: [], total: <span class="num">0</span> }),
+    }),
+    { name: <span class="str">'cart-storage'</span> }
+  )
+);
+
+<span class="cm">// Dùng trong component — chỉ lấy những gì cần</span>
+<span class="kw">const</span> <span class="fn">CartIcon</span> = () => {
+  <span class="cm">// selector tránh re-render không cần thiết</span>
+  <span class="kw">const</span> <span class="var">count</span> = <span class="fn">useCartStore</span>(<span class="var">s</span> => <span class="var">s</span>.items.length);
+  <span class="kw">return</span> &lt;<span class="tag">span</span>&gt;🛒 {count}&lt;/<span class="tag">span</span>&gt;;
+};
+
+<span class="kw">const</span> <span class="fn">CartTotal</span> = () => {
+  <span class="kw">const</span> { total, clearCart } = <span class="fn">useCartStore</span>();
+  <span class="kw">return</span> (
+    &lt;<span class="tag">div</span>&gt;
+      &lt;<span class="tag">p</span>&gt;Total: ${total}&lt;/<span class="tag">p</span>&gt;
+      &lt;<span class="tag">button</span> <span class="attr">onClick</span>={clearCart}&gt;Clear&lt;/<span class="tag">button</span>&gt;
+    &lt;/<span class="tag">div</span>&gt;
+  );
+};</pre>
+  </div>
+
+  <div class="section-label">2. Redux Toolkit — Enterprise state</div>
+  <div class="full-code-block">
+    <div class="code-header"><span class="code-lang-dot" style="background:var(--accent3)"></span>Redux Toolkit — modern Redux (không boilerplate)</div>
+    <pre><span class="cm">// store/cartSlice.ts</span>
+<span class="kw">import</span> { createSlice, createAsyncThunk, PayloadAction } <span class="kw">from</span> <span class="str">'@reduxjs/toolkit'</span>;
+
+<span class="cm">// Async thunk — fetch data</span>
+<span class="kw">export const</span> <span class="var">fetchUsers</span> = <span class="fn">createAsyncThunk</span>(<span class="str">'users/fetch'</span>, <span class="kw">async</span> () => {
+  <span class="kw">const</span> <span class="var">res</span> = <span class="kw">await</span> <span class="fn">fetch</span>(<span class="str">'/api/users'</span>);
+  <span class="kw">return</span> <span class="var">res</span>.<span class="fn">json</span>();
+});
+
+<span class="kw">const</span> <span class="var">usersSlice</span> = <span class="fn">createSlice</span>({
+  name: <span class="str">'users'</span>,
+  initialState: {
+    list:    [] <span class="kw">as</span> <span class="typ">User</span>[],
+    loading: <span class="kw">false</span>,
+    error:   <span class="kw">null</span> <span class="kw">as</span> <span class="typ">string</span> | <span class="kw">null</span>,
+  },
+  reducers: {
+    <span class="fn">addUser</span>: (<span class="var">state</span>, <span class="var">action</span>: <span class="typ">PayloadAction</span>&lt;<span class="typ">User</span>&gt;) => {
+      <span class="var">state</span>.list.push(<span class="var">action</span>.payload); <span class="cm">// Immer! mutable OK</span>
+    },
+    <span class="fn">removeUser</span>: (<span class="var">state</span>, { payload: id }: <span class="typ">PayloadAction</span>&lt;<span class="typ">string</span>&gt;) => {
+      <span class="var">state</span>.list = <span class="var">state</span>.list.filter(<span class="var">u</span> => <span class="var">u</span>.id !== id);
+    },
+  },
+  extraReducers: (<span class="var">builder</span>) => {
+    <span class="var">builder</span>
+      .<span class="fn">addCase</span>(<span class="var">fetchUsers</span>.pending,   (<span class="var">s</span>) => { <span class="var">s</span>.loading = <span class="kw">true</span>; })
+      .<span class="fn">addCase</span>(<span class="var">fetchUsers</span>.fulfilled, (<span class="var">s</span>, <span class="var">a</span>) => {
+        <span class="var">s</span>.loading = <span class="kw">false</span>;
+        <span class="var">s</span>.list = <span class="var">a</span>.payload;
+      })
+      .<span class="fn">addCase</span>(<span class="var">fetchUsers</span>.rejected, (<span class="var">s</span>, <span class="var">a</span>) => {
+        <span class="var">s</span>.loading = <span class="kw">false</span>;
+        <span class="var">s</span>.error = <span class="var">a</span>.error.message ?? <span class="str">"Error"</span>;
+      });
+  }
+});
+
+<span class="cm">// store/index.ts</span>
+<span class="kw">export const</span> <span class="var">store</span> = <span class="fn">configureStore</span>({
+  reducer: { users: <span class="var">usersSlice</span>.reducer }
+});
+
+<span class="cm">// Component:</span>
+<span class="kw">const</span> <span class="var">users</span>  = <span class="fn">useSelector</span>((<span class="var">s</span>: <span class="typ">RootState</span>) => <span class="var">s</span>.users.list);
+<span class="kw">const</span> <span class="var">dispatch</span> = <span class="fn">useDispatch</span>();
+<span class="fn">dispatch</span>(<span class="var">addUser</span>(newUser));
+<span class="fn">dispatch</span>(<span class="fn">fetchUsers</span>());</pre>
+  </div>
+
+  <div class="section-label">3. React Query / TanStack Query</div>
+  <div class="full-code-block">
+    <div class="code-header"><span class="code-lang-dot" style="background:var(--accent3)"></span>React Query — server state management tốt nhất</div>
+    <pre><span class="kw">import</span> { useQuery, useMutation, useQueryClient, QueryClient, QueryClientProvider } <span class="kw">from</span> <span class="str">'@tanstack/react-query'</span>;
+
+<span class="cm">// Setup</span>
+<span class="kw">const</span> <span class="var">queryClient</span> = <span class="kw">new</span> <span class="fn">QueryClient</span>({
+  defaultOptions: {
+    queries: { staleTime: <span class="num">5</span> * <span class="num">60</span> * <span class="num">1000</span>, retry: <span class="num">2</span> }
+  }
+});
+<span class="kw">const</span> <span class="fn">App</span> = () => (
+  &lt;<span class="tag">QueryClientProvider</span> <span class="attr">client</span>={queryClient}&gt;&lt;<span class="tag">MyApp</span>/&gt;&lt;/<span class="tag">QueryClientProvider</span>&gt;
+);
+
+<span class="cm">// useQuery — GET data với auto caching</span>
+<span class="kw">const</span> <span class="fn">UserList</span> = ({ filter }: { filter: <span class="typ">string</span> }) => {
+  <span class="kw">const</span> { data, isLoading, isError, refetch } = <span class="fn">useQuery</span>({
+    queryKey: [<span class="str">'users'</span>, filter],   <span class="cm">// cache key — unique per params</span>
+    queryFn: () => <span class="fn">api</span>.<span class="fn">getUsers</span>({ filter }),
+    staleTime: <span class="num">5</span> * <span class="num">60</span> * <span class="num">1000</span>,       <span class="cm">// fresh for 5min</span>
+    gcTime:    <span class="num">10</span> * <span class="num">60</span> * <span class="num">1000</span>,       <span class="cm">// garbage collect after 10min</span>
+    enabled: !!filter,               <span class="cm">// chỉ fetch khi có filter</span>
+    select: (<span class="var">data</span>) => <span class="var">data</span>.users,   <span class="cm">// transform response</span>
+  });
+
+  <span class="kw">if</span> (<span class="var">isLoading</span>) <span class="kw">return</span> &lt;<span class="tag">Spinner</span>/&gt;;
+  <span class="kw">if</span> (<span class="var">isError</span>)   <span class="kw">return</span> &lt;<span class="tag">ErrorMsg</span>/&gt;;
+  <span class="kw">return</span> &lt;<span class="tag">ul</span>&gt;{<span class="var">data</span>?.map(<span class="var">u</span> => &lt;<span class="tag">li</span> <span class="attr">key</span>={<span class="var">u</span>.id}&gt;{<span class="var">u</span>.name}&lt;/<span class="tag">li</span>&gt;)}&lt;/<span class="tag">ul</span>&gt;;
+};
+
+<span class="cm">// useMutation — POST/PUT/DELETE</span>
+<span class="kw">const</span> <span class="fn">CreateUser</span> = () => {
+  <span class="kw">const</span> <span class="var">qc</span> = <span class="fn">useQueryClient</span>();
+
+  <span class="kw">const</span> <span class="var">mutation</span> = <span class="fn">useMutation</span>({
+    mutationFn: (<span class="var">body</span>: <span class="typ">NewUser</span>) => <span class="fn">api</span>.<span class="fn">createUser</span>(<span class="var">body</span>),
+
+    <span class="fn">onMutate</span>: <span class="kw">async</span> (<span class="var">newUser</span>) => {
+      <span class="cm">// Optimistic update — update UI ngay lập tức</span>
+      <span class="kw">await</span> <span class="var">qc</span>.<span class="fn">cancelQueries</span>({ queryKey: [<span class="str">'users'</span>] });
+      <span class="kw">const</span> <span class="var">prev</span> = <span class="var">qc</span>.<span class="fn">getQueryData</span>([<span class="str">'users'</span>]);
+      <span class="var">qc</span>.<span class="fn">setQueryData</span>([<span class="str">'users'</span>], (<span class="var">old</span>: <span class="typ">User</span>[]) => [...<span class="var">old</span>, newUser]);
+      <span class="kw">return</span> { prev };
+    },
+    <span class="fn">onError</span>: (<span class="var">err</span>, <span class="var">vars</span>, <span class="var">ctx</span>) => {
+      <span class="var">qc</span>.<span class="fn">setQueryData</span>([<span class="str">'users'</span>], <span class="var">ctx</span>?.prev); <span class="cm">// rollback</span>
+    },
+    <span class="fn">onSettled</span>: () => {
+      <span class="var">qc</span>.<span class="fn">invalidateQueries</span>({ queryKey: [<span class="str">'users'</span>] }); <span class="cm">// refetch</span>
+    },
+  });
+
+  <span class="kw">return</span> (
+    &lt;<span class="tag">button</span>
+      <span class="attr">onClick</span>={() => <span class="var">mutation</span>.<span class="fn">mutate</span>({ name: <span class="str">"New"</span> })}
+      <span class="attr">disabled</span>={<span class="var">mutation</span>.isPending}
+    &gt;
+      {<span class="var">mutation</span>.isPending ? <span class="str">"Creating..."</span> : <span class="str">"Create"</span>}
+    &lt;/<span class="tag">button</span>&gt;
+  );
+};
+
+<span class="cm">// Angular tương đương: HttpClient + BehaviorSubject/Signal</span>
+<span class="cm">// Phải tự quản lý: loading, error, cache, stale, refetch...</span>
+<span class="cm">// React Query làm hết tự động ✅</span></pre>
+  </div>
+
+  <div class="tip-box success">
+    <span>✅</span>
+    <div>
+      <strong>Tóm tắt:</strong>
+      <strong>useState</strong> → local simple →
+      <strong>useReducer</strong> → local complex →
+      <strong>Context</strong> → share nhỏ →
+      <strong>Zustand</strong> → global simple →
+      <strong>Redux Toolkit</strong> → enterprise →
+      <strong>React Query</strong> → server state (dùng song song với bất kỳ cái nào ở trên)
+    </div>
+  </div>
+</div>
+
+  </div><!-- end content -->
+</div><!-- end main -->
+
+<script>
+const sections={
+  home:{title:'Overview',items:['Roadmap','React vs Angular','Mindset Shift']},
+  js:{title:'JavaScript ES6+',items:['let/const/var','Arrow Functions','Destructuring & Spread','Promise & Async/Await','Modern Syntax']},
+  ts:{title:'TypeScript',items:['Basic Types','Interface & Type','Generics','Utility Types','TS + React']},
+  rb:{title:'React Basic',items:['Component & Props','JSX Rules','useState','useEffect','Lifecycle']},
+  ra:{title:'React Nâng Cao',items:['useContext','Custom Hooks','useMemo & useCallback','React.memo','useReducer','useRef']},
+  libs:{title:'Libs & State',items:['So sánh tools','Zustand','Redux Toolkit','React Query','Best Practices']}
+};
+
+function sw(id){
+  document.querySelectorAll('.nav-tab').forEach(t=>t.classList.remove('active'));
+  document.querySelectorAll('.section-page').forEach(p=>p.classList.remove('active'));
+  document.getElementById('tab-'+id)?.classList.add('active');
+  document.getElementById('page-'+id)?.classList.add('active');
+  document.getElementById('content').scrollTop=0;
+  const sec=sections[id];
+  const sb=document.getElementById('sidebar');
+  if(!sec)return;
+  sb.innerHTML=`<div class="sidebar-section-title">${sec.title}</div>`;
+  sec.items.forEach((item,i)=>{
+    const d=document.createElement('div');
+    d.className='sidebar-item'+(i===0?' active':'');
+    d.innerHTML=`<span class="num">${String(i+1).padStart(2,'0')}</span>${item}`;
+    d.onclick=()=>{document.querySelectorAll('.sidebar-item').forEach(s=>s.classList.remove('active'));d.classList.add('active');};
+    sb.appendChild(d);
+  });
+}
+sw('home');
+</script>
+</body>
+</html>

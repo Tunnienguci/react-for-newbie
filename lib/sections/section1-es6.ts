@@ -6,6 +6,49 @@ export const section1: Section = {
   title: 'Javascript ES6 — Lấy lại gốc',
   lessons: [
     {
+      id: 'es6-vars',
+      title: 'let / const / var',
+      content: [
+        { type: 'text', value: 'Tổng hợp các syntax ES6+ quan trọng mà React developer dùng hàng ngày. Bắt đầu với cách khai báo biến hiện đại.' },
+        {
+          type: 'compare',
+          value: {
+            leftTitle: 'Dùng const và let',
+            leftType: 'warn',
+            left: `const name = "Alice";   // không reassign được
+let age = 25;          // có thể thay đổi
+
+// const với object: bản thân biến không đổi
+// nhưng property bên trong ĐỔI được
+const user = { name: "Bob" };
+user.name = "Alice";  // ✅ OK
+user = {};            // ❌ TypeError!
+
+// Block scope — chỉ sống trong {}
+if (true) {
+  let x = 10;
+}
+console.log(x); // ❌ ReferenceError`,
+            rightTitle: 'Tránh var',
+            rightType: 'bad',
+            right: `var name = "Alice"; // function scope
+
+// var bị hoisting (đẩy lên đầu)
+console.log(x); // undefined (không lỗi!)
+var x = 5;
+
+// Bug kinh điển với var trong loop:
+for (var i = 0; i < 3; i++) {
+  setTimeout(() => console.log(i), 100);
+}
+// In ra: 3, 3, 3 (bug!)
+// Dùng let thì in: 0, 1, 2 ✅`
+          }
+        },
+        { type: 'callout', value: { type: 'tip', icon: '💡', text: '**Lời khuyên:** Luôn dùng `const` cho mọi biến trừ khi bạn chắc chắn cần reassign nó, lúc đó mới dùng `let`. Tuyệt đối không dùng `var` trong React hiện đại.' } },
+      ]
+    },
+    {
       id: 'es6-arrow',
       title: 'Arrow Functions & Context this',
       content: [

@@ -136,10 +136,10 @@ export default function CourseViewer() {
                             <button
                               key={les.id}
                               onClick={() => handleSelect(sIdx, lIdx)}
-                              className={`w-full flex items-center gap-3 px-3 py-2 rounded-lg text-[13px] transition-all text-left ${
+                              className={`w-full flex items-center gap-3 px-3 py-2 rounded-lg text-[13px] transition-all text-left sidebar-item-hover ${
                                 isActive 
-                                  ? 'bg-[var(--card)] text-[var(--foreground)] border border-[var(--border)] shadow-sm' 
-                                  : 'text-[var(--muted-foreground)] hover:text-[var(--foreground)] hover:bg-[rgba(255,255,255,0.02)]'
+                                  ? 'sidebar-item-active border border-[var(--border)] shadow-sm' 
+                                  : 'text-[var(--muted-foreground)]'
                               }`}
                             >
                               {isActive ? (
@@ -164,7 +164,7 @@ export default function CourseViewer() {
       {/* Main Area */}
       <div className="flex-1 flex flex-col min-w-0 overflow-hidden">
         {/* Topbar */}
-        <div className="h-[52px] border-b border-[var(--border)] flex items-center px-4 md:px-8 gap-4 flex-shrink-0 bg-[rgba(12,14,20,0.92)] backdrop-blur-md sticky top-0 z-30">
+        <div className="h-[52px] border-b border-[var(--border)] flex items-center px-4 md:px-8 gap-4 flex-shrink-0 bg-[var(--surface)] backdrop-blur-md sticky top-0 z-30">
           <button
             onClick={() => setSidebarOpen(true)}
             className="lg:hidden p-2 -ml-2 rounded-md hover:bg-[var(--card)] text-[var(--foreground)]"

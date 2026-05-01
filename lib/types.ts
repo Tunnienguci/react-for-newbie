@@ -5,8 +5,14 @@ export interface CodeBlock {
 }
 
 export interface CompareBlock {
-  angular: string;
-  react: string;
+  angular?: string;
+  react?: string;
+  left?: string;
+  right?: string;
+  leftTitle?: string;
+  rightTitle?: string;
+  leftType?: 'good' | 'bad' | 'ng' | 'rx' | 'warn' | 'success';
+  rightType?: 'good' | 'bad' | 'ng' | 'rx' | 'warn' | 'success';
 }
 
 export interface Callout {
